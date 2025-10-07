@@ -1,0 +1,97 @@
+# Archivo: docker-compose.yml
+# Contiene todos los servicios de IA para una gestión individual.
+
+version: '3.8'
+
+services:
+  ###########################################
+  # --- SERVICIOS DE TRANSCRIPCIÓN DE AUDIO ---
+  ###########################################
+
+  whisper_small_api:
+    image: pluja/whisperx-api:cpu
+    container_name: whisper_small_api
+    restart: unless-stopped
+    ports:
+      - "8088:8000" # Puerto para Whisper Small
+    environment:
+      - WHISPER_MODELS=small 
+      - WHISPER_THREADS=4
+      - WHISPER_DEVICE=cpu
+    volumes:
+      - ./models/whisper:/app/wx_models
+
+  whisper_medium_api:
+    image: pluja/whisperx-api:cpu
+    container_name: whisper_medium_api
+    restart: unless-stopped
+    ports:
+      - "8089:8000" # Puerto para Whisper Medium
+    environment:
+      - WHISPER_MODELS=medium
+      - WHISPER_THREADS=4
+      - WHISPER_DEVICE=cpu
+    volumes:
+      - ./models/whisper:/app/wx_models
+
+  vosk_es_api:
+    image: alphacep/vosk-server
+    container_name: vosk_es_api
+    restart: unless-stopped
+    ports:
+      - "8090:2700" # Puerto para Vosk Español
+    volumes:
+      - ./models/vosk-es:/opt/vosk/model
+
+  vosk_en_api:
+    image: alphacep/vosk-server
+    container_name: vosk_en_api
+    restart: unless-stopped
+    ports:
+      - "8091:2700" # Puerto para Vosk Inglés
+    volumes:
+      - ./models/vosk-en:/opt/vosk/model
+
+  ####################################
+  # --- SERVICIOS DE TEXTO (LLM) ---
+  ####################################
+
+  voxtral_api:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    container_name: voxtral_api
+    restart: unless-stopped
+    ports:
+      - "8083:8080" # Puerto para Voxtral-Mini-3B
+    volumes:
+      - ./models:/models
+    command: -m /models/voxtral-mini-3b.Q4_K_M.gguf -c 4096 --host 0.0.0.0 --port 8080 -t 6
+
+  mistral_api:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    container_name: mistral_api
+    restart: unless-stopped
+    ports:
+      - "8080:8080" # Puerto para Mistral
+    volumes:
+      - ./models:/models
+    command: -m /models/mistral-7b-instruct-v0.2.Q4_K_M.gguf -c 4096 --host 0.0.0.0 --port 8080 -t 6
+
+  gemma_api:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    container_name: gemma_api
+    restart: unless-stopped
+    ports:
+      - "8081:8080" # Puerto para Gemma
+    volumes:
+      - ./models:/models
+    command: -m /models/gemma-2b-it.Q4_K_M.gguf -c 4096 --host 0.0.0.0 --port 8080 -t 6
+  
+  llama_api:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    container_name: llama_api
+    restart: unless-stopped
+    ports:
+      - "8082:8080" # Puerto para Llama 3
+    volumes:
+      - ./models:/models
+    command: -m /models/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf -c 4096 --host 0.0.0.0 --port 8080 -t 6
